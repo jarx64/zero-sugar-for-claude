@@ -16,6 +16,10 @@
       {
         "command": "claude-lie-breaker.helloWorld",
         "title": "Hello World"
+      },
+      {
+        "command": "claude-lie-breaker.claudeStatusCheck",
+        "title": "Claude Status Check"
       }
     ]
   },
