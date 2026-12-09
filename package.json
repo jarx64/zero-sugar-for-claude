@@ -1,6 +1,6 @@
 {
-  "name": "claude-lie-breaker",
-  "displayName": "Claude Lie Breaker",
+  "name": "zero-sugar-for-claude",
+  "displayName": "Zero Sugar for Claude",
   "description": "",
   "version": "0.0.1",
   "engines": {
@@ -14,15 +14,11 @@
   "contributes": {
     "commands": [
       {
-        "command": "claude-lie-breaker.helloWorld",
-        "title": "Hello World"
-      },
-      {
-        "command": "claude-lie-breaker.patchClaudeCode",
+        "command": "zero-sugar-for-claude.patchClaudeCode",
         "title": "Patch Claude Code"
       },
       {
-        "command": "claude-lie-breaker.unpatchClaudeCode",
+        "command": "zero-sugar-for-claude.unpatchClaudeCode",
         "title": "Unpatch Claude Code"
       }
     ]

@@ -1,6 +1,6 @@
-# claude-lie-breaker README
+# zero-sugar-for-claude README
 
-This is the README for your extension "claude-lie-breaker". After writing up a brief description, we recommend including the following sections.
+This is the README for your extension "zero-sugar-for-claude". After writing up a brief description, we recommend including the following sections.
 
 ## Features
 

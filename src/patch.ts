@@ -4,7 +4,7 @@ import { promptReload, readText, requireClaudeCode, showError } from './claudeCo
 import { findSpinnerVerbList, isPatched, PATCHED_LIST } from './spinnerVerbs';
 
 /** globalState key remembering that we patched Claude Code. */
-const PATCH_STATE_KEY = 'claudeLieBreaker.patch';
+const PATCH_STATE_KEY = 'zeroSugarForClaude.patch';
 
 interface PatchState {
 	claudeVersion: string;

@@ -21,10 +21,10 @@ export function findSpinnerVerbList(
 	claudeVersion: string,
 ): { index: number; text: string } | undefined {
 	const matches = [...source.matchAll(SPINNER_VERBS_REGEX)];
-	console.log(`[claude-lie-breaker] ${matches.length} spinner verb list match(es)`);
+	console.log(`[zero-sugar-for-claude] ${matches.length} spinner verb list match(es)`);
 	if (matches.length !== 1) {
 		vscode.window.showErrorMessage(
-			`Claude Lie Breaker failed to parse Claude Code v${claudeVersion} ` +
+			`Zero Sugar for Claude failed to parse Claude Code v${claudeVersion} ` +
 				`(expected exactly 1 spinner verb list, found ${matches.length}). ` +
 				`Please wait for the maintainer to update the parsing logic.`,
 		);

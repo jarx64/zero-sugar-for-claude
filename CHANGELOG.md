@@ -1,6 +1,6 @@
 # Change Log
 
-All notable changes to the "claude-lie-breaker" extension will be documented in this file.
+All notable changes to the "zero-sugar-for-claude" extension will be documented in this file.
 
 Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how to structure this file.
 
