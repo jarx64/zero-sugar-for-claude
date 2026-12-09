@@ -6,9 +6,16 @@ src/**
 .gitignore
 .yarnrc
 esbuild.js
-vsc-extension-quickstart.md
 **/tsconfig.json
 **/eslint.config.mjs
 **/*.map
 **/*.ts
 **/.vscode-test.*
+.npmrc
+pnpm-lock.yaml
+*.vsix
+images/*.svg
+CLAUDE.md
+.claude/**
+.github/**
+scripts/**

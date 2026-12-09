@@ -1,71 +1,109 @@
-# zero-sugar-for-claude README
+# Zero Sugar for Claude
 
-This is the README for your extension "zero-sugar-for-claude". After writing up a brief description, we recommend including the following sections.
+Claude Code's spinner cycles through about ninety whimsical words while it works: *Clauding*, *Vibing*, *Combobulating*, and so on. Zero Sugar swaps them for three plain ones:
 
-## Features
+- *Creating Magic*
+- *Doing Something*
+- *Making Changes*
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+One click to patch, one click to restore. The original file is backed up before anything changes.
 
-For example if there is an image subfolder under your extension project workspace:
+> Zero Sugar is an independent project. It is not made by, affiliated with, or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic.
 
-\!\[feature X\]\(images/feature-x.png\)
+## Usage
 
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
+The Zero Sugar panel opens by itself the first time the extension starts.
+
+1. Click **Patch Claude Code**.
+2. Click **Reload Window** when asked. The panel comes back and shows that Claude Code is patched.
+3. To undo, click **Restore Claude Code**, then reload again.
+
+You can open the panel anytime: press `Ctrl+Shift+P` (`Cmd+Shift+P` on macOS), type **Zero Sugar: Panel**, and press `Enter`.
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `Zero Sugar: Panel` | Opens the panel with the Patch and Restore buttons. |
+| `Zero Sugar: Patch Claude Code` | Patches without opening the panel. |
+| `Zero Sugar: Restore Claude Code` | Restores the original without opening the panel. |
+
+## How it works
+
+- Zero Sugar edits one file inside the installed Claude Code extension: `webview/index.js`. It replaces the spinner word list and nothing else.
+- Before the first change, it copies the original file to the extension's global storage, one copy per Claude Code version. The 5 most recent backups are kept.
+- **Restore** copies the backup back over the patched file.
+- It refuses to patch if it can't find exactly one spinner word list, so an unfamiliar Claude Code release is left untouched.
+
+## When Claude Code updates
+
+A Claude Code update installs a fresh copy, which isn't patched. The next time VS Code starts, Zero Sugar notices the patch was removed and reopens the panel once for that version, so you can patch again in one click.
 
 ## Requirements
 
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
+- VS Code `1.146.0` or newer.
+- The [Claude Code](https://marketplace.visualstudio.com/items?itemName=anthropic.claude-code) extension.
 
 ## Extension Settings
 
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
-
-For example:
-
-This extension contributes the following settings:
-
-* `myExtension.enable`: Enable/disable this extension.
-* `myExtension.thing`: Set to `blah` to do something.
+This extension does not contribute any settings.
 
 ## Known Issues
 
-Calling out known issues can help limit users opening duplicate issues against your extension.
+- **Restore before uninstalling.** Uninstalling Zero Sugar does not undo the patch. If you've already uninstalled it, reinstall Claude Code to get the original words back.
+- If a Claude Code release changes how the spinner words are stored, Patch shows a "failed to parse" message until Zero Sugar is updated. A scheduled check watches every new Claude Code release for this.
+
+Please report problems on [GitHub Issues](https://github.com/jarx64/zero-sugar-for-claude/issues).
+
+## Development
+
+Install dependencies:
+
+```bash
+pnpm install
+```
+
+Build once:
+
+```bash
+pnpm run compile
+```
+
+Watch mode:
+
+```bash
+pnpm run watch
+```
+
+Run tests:
+
+```bash
+pnpm test
+```
+
+Package for marketplace/local install:
+
+```bash
+pnpm run vsce:package
+```
+
+Check the spinner regex against the latest Claude Code release (Node 24, needs `unzip`):
+
+```bash
+node scripts/check-spinner-regex.mjs
+```
+
+[.github/workflows/spinner-regex-check.yml](.github/workflows/spinner-regex-check.yml) runs this every 12 hours and opens an issue if it fails.
+
+Publishing is automated by [.github/workflows/publish.yml](.github/workflows/publish.yml) using Marketplace Trusted Publishing (no access token needed). To release:
+
+1. Bump `version` in `package.json` and add a `CHANGELOG.md` entry.
+2. Commit, then tag and push: `git tag v0.0.2 && git push origin master v0.0.2`.
 
 ## Release Notes
 
-Users appreciate release notes as you update your extension.
+See [CHANGELOG.md](CHANGELOG.md) for release history.
 
-### 1.0.0
+## License
 
-Initial release of ...
-
-### 1.0.1
-
-Fixed issue #.
-
-### 1.1.0
-
-Added features X, Y, and Z.
-
----
-
-## Following extension guidelines
-
-Ensure that you've read through the extensions guidelines and follow the best practices for creating your extension.
-
-* [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
-
-## Working with Markdown
-
-You can author your README using Visual Studio Code. Here are some useful editor keyboard shortcuts:
-
-* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
-* Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
-* Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
-
-## For more information
-
-* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
-
-**Enjoy!**
+[GPL-3.0](LICENSE)
