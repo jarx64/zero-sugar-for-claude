@@ -7,7 +7,7 @@ export const CLAUDE_CODE_EXTENSION_ID = 'anthropic.claude-code';
  * The only Claude Code version this extension supports. Matched exactly:
  * no lower, no higher. The entrypoint layout is only verified for this release.
  */
-export const REQUIRED_CLAUDE_CODE_VERSION = '2.1.336';
+export const REQUIRED_CLAUDE_CODE_VERSION = '2.1.337';
 
 /** Entrypoint path, relative to the Claude Code extension's install folder. */
 const ENTRYPOINT_SEGMENTS = ['webview', 'index.js'];
@@ -92,17 +92,13 @@ export async function claudeStatusCheck(): Promise<void> {
 			}
 			return;
 		}
-		case 'versionMismatch': {
-			const choice = await vscode.window.showErrorMessage(
+		case 'versionMismatch':
+			vscode.window.showErrorMessage(
 				`Claude Code v${status.installedVersion || 'unknown'} is not supported. ` +
-					`Claude Lie Breaker requires exactly v${REQUIRED_CLAUDE_CODE_VERSION}.`,
-				installAction,
+					`Claude Lie Breaker only supports v${REQUIRED_CLAUDE_CODE_VERSION}. ` +
+					`Please upgrade Claude Lie Breaker, or wait for the developer to release a newer build.`,
 			);
-			if (choice === installAction) {
-				await installRequiredClaudeCode();
-			}
 			return;
-		}
 		case 'entrypointMissing':
 			vscode.window.showErrorMessage(
 				`Cannot find Claude Code entrypoint: ${status.entrypoint.fsPath} (Claude Code v${REQUIRED_CLAUDE_CODE_VERSION}).`,
