@@ -49,7 +49,7 @@ jobs:
           - Matches: \`$MATCHES\` (expected 1)
           - Run: $RUN_URL
 
-          Update \`src/spinnerRegex.ts\` (and \`REQUIRED_CLAUDE_CODE_VERSION\`) once the new layout is understood."
+          Update \`src/spinnerRegex.ts\` to match the new layout. Until then, users of that version get a parse error from Patch Claude Code."
 
           ISSUE=$(gh issue list --label "$LABEL" --state open --limit 1 --json number --jq '.[0].number // empty')
           if [ -n "$ISSUE" ]; then

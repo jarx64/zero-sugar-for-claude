@@ -18,10 +18,6 @@
         "title": "Hello World"
       },
       {
-        "command": "claude-lie-breaker.claudeStatusCheck",
-        "title": "Claude Status Check"
-      },
-      {
         "command": "claude-lie-breaker.patchClaudeCode",
         "title": "Patch Claude Code"
       },

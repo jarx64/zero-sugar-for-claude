@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { backupEntrypoint, exists, getBackupFile } from './backup';
-import { promptReload, readText, REQUIRED_CLAUDE_CODE_VERSION, requireClaudeCode, showError } from './claudeStatus';
+import { promptReload, readText, requireClaudeCode, showError } from './claudeCode';
 import { findSpinnerVerbList, isPatched, PATCHED_LIST } from './spinnerVerbs';
 
 /** globalState key remembering that we patched Claude Code. */
@@ -15,11 +15,15 @@ interface PatchState {
  * Keeps the remembered patch state in step with the file, which is the source of truth:
  * a Claude Code reinstall can restore the file without us knowing.
  */
-async function syncPatchState(context: vscode.ExtensionContext, patched: boolean): Promise<void> {
+async function syncPatchState(
+	context: vscode.ExtensionContext,
+	claudeVersion: string,
+	patched: boolean,
+): Promise<void> {
 	const current = context.globalState.get<PatchState>(PATCH_STATE_KEY);
-	if (patched && current?.claudeVersion !== REQUIRED_CLAUDE_CODE_VERSION) {
+	if (patched && current?.claudeVersion !== claudeVersion) {
 		const state: PatchState = {
-			claudeVersion: REQUIRED_CLAUDE_CODE_VERSION,
+			claudeVersion,
 			patchedAt: new Date().toISOString(),
 		};
 		await context.globalState.update(PATCH_STATE_KEY, state);
@@ -29,10 +33,11 @@ async function syncPatchState(context: vscode.ExtensionContext, patched: boolean
 }
 
 export async function patchClaudeCode(context: vscode.ExtensionContext): Promise<void> {
-	const entrypoint = await requireClaudeCode();
-	if (!entrypoint) {
+	const claude = await requireClaudeCode();
+	if (!claude) {
 		return;
 	}
+	const { version, entrypoint } = claude;
 
 	let source: string;
 	try {
@@ -43,21 +48,21 @@ export async function patchClaudeCode(context: vscode.ExtensionContext): Promise
 	}
 
 	if (isPatched(source)) {
-		await syncPatchState(context, true);
+		await syncPatchState(context, version, true);
 		vscode.window.showInformationMessage(
-			`Claude Code v${REQUIRED_CLAUDE_CODE_VERSION} is already patched. Nothing to do.`,
+			`Claude Code v${version} is already patched. Nothing to do.`,
 		);
 		return;
 	}
 
-	const list = findSpinnerVerbList(source, REQUIRED_CLAUDE_CODE_VERSION);
+	const list = findSpinnerVerbList(source, version);
 	if (!list) {
 		return;
 	}
 
 	// Never patch without a backup of the original to roll back to.
 	try {
-		await backupEntrypoint(context.globalStorageUri, REQUIRED_CLAUDE_CODE_VERSION, entrypoint);
+		await backupEntrypoint(context.globalStorageUri, version, entrypoint);
 	} catch (err) {
 		showError('Failed to back up Claude Code entrypoint; not patching', err);
 		return;
@@ -71,15 +76,16 @@ export async function patchClaudeCode(context: vscode.ExtensionContext): Promise
 		return;
 	}
 
-	await syncPatchState(context, true);
-	await promptReload(`Claude Code v${REQUIRED_CLAUDE_CODE_VERSION} patched. Reload the window to apply.`);
+	await syncPatchState(context, version, true);
+	await promptReload(`Claude Code v${version} patched. Reload the window to apply.`);
 }
 
 export async function unpatchClaudeCode(context: vscode.ExtensionContext): Promise<void> {
-	const entrypoint = await requireClaudeCode();
-	if (!entrypoint) {
+	const claude = await requireClaudeCode();
+	if (!claude) {
 		return;
 	}
+	const { version, entrypoint } = claude;
 
 	let source: string;
 	try {
@@ -90,24 +96,24 @@ export async function unpatchClaudeCode(context: vscode.ExtensionContext): Promi
 	}
 
 	if (!isPatched(source)) {
-		await syncPatchState(context, false);
+		await syncPatchState(context, version, false);
 		vscode.window.showInformationMessage(
-			`Claude Code v${REQUIRED_CLAUDE_CODE_VERSION} is not patched. Nothing to restore.`,
+			`Claude Code v${version} is not patched. Nothing to restore.`,
 		);
 		return;
 	}
 
-	const backup = getBackupFile(context.globalStorageUri, REQUIRED_CLAUDE_CODE_VERSION);
+	const backup = getBackupFile(context.globalStorageUri, version);
 	try {
 		if (!(await exists(backup))) {
 			vscode.window.showErrorMessage(
 				`No backup found at ${backup.fsPath}. ` +
-					`Reinstall Claude Code v${REQUIRED_CLAUDE_CODE_VERSION} to restore the original.`,
+					`Reinstall Claude Code v${version} to restore the original.`,
 			);
 			return;
 		}
 		// Only restore a backup that really is the original (exactly one spinner verb list).
-		if (!findSpinnerVerbList(await readText(backup), REQUIRED_CLAUDE_CODE_VERSION)) {
+		if (!findSpinnerVerbList(await readText(backup), version)) {
 			return;
 		}
 		await vscode.workspace.fs.copy(backup, entrypoint, { overwrite: true });
@@ -116,6 +122,6 @@ export async function unpatchClaudeCode(context: vscode.ExtensionContext): Promi
 		return;
 	}
 
-	await syncPatchState(context, false);
-	await promptReload(`Claude Code v${REQUIRED_CLAUDE_CODE_VERSION} restored. Reload the window to apply.`);
+	await syncPatchState(context, version, false);
+	await promptReload(`Claude Code v${version} restored. Reload the window to apply.`);
 }
