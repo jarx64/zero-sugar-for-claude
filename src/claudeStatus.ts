@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { backupEntrypoint } from './backup';
 
 /** Marketplace identifier of the Claude Code extension (case-insensitive). */
 export const CLAUDE_CODE_EXTENSION_ID = 'anthropic.claude-code';
@@ -76,7 +77,30 @@ async function installRequiredClaudeCode(): Promise<void> {
 	}
 }
 
-export async function claudeStatusCheck(): Promise<void> {
+/**
+ * Matches the contents of a JS array literal of plain double-quoted strings that
+ * contains both "Clauding" and "Vibing" (the spinner verb list), without the brackets.
+ */
+const SPINNER_VERBS_REGEX =
+	/(?<=\[)(?=(?:"[^"]*",)*"Clauding"[,\]])(?=(?:"[^"]*",)*"Vibing"[,\]])"[^"]*"(?:,"[^"]*")*(?=\])/g;
+
+/** Reads the webview entrypoint and logs every match of {@link SPINNER_VERBS_REGEX}. */
+async function logSpinnerVerbMatches(entrypoint: vscode.Uri): Promise<void> {
+	const source = new TextDecoder('utf-8').decode(await vscode.workspace.fs.readFile(entrypoint));
+	const matches = source.match(SPINNER_VERBS_REGEX) ?? [];
+	console.log(`[claude-lie-breaker] ${matches.length} match(es) in ${entrypoint.fsPath}`);
+	if (matches.length !== 1) {
+		vscode.window.showErrorMessage(
+			`Claude Lie Breaker failed to parse Claude Code v${REQUIRED_CLAUDE_CODE_VERSION} ` +
+				`(expected exactly 1 spinner verb list, found ${matches.length}). ` +
+				`Please wait for the maintainer to update the parsing logic.`,
+		);
+		return;
+	}
+	console.log(matches[0]);
+}
+
+export async function claudeStatusCheck(storageRoot: vscode.Uri): Promise<void> {
 	const status = await getClaudeStatus();
 	const installAction = `Install Claude Code v${REQUIRED_CLAUDE_CODE_VERSION}`;
 
@@ -108,6 +132,16 @@ export async function claudeStatusCheck(): Promise<void> {
 			vscode.window.showInformationMessage(
 				`Claude Code v${REQUIRED_CLAUDE_CODE_VERSION} found. Entrypoint: ${status.entrypoint.fsPath}`,
 			);
+			try {
+				const backup = await backupEntrypoint(storageRoot, REQUIRED_CLAUDE_CODE_VERSION, status.entrypoint);
+				console.log(`[claude-lie-breaker] Entrypoint backup: ${backup.fsPath}`);
+			} catch (err) {
+				vscode.window.showErrorMessage(
+					`Failed to back up Claude Code entrypoint: ${err instanceof Error ? err.message : String(err)}`,
+				);
+				return;
+			}
+			await logSpinnerVerbMatches(status.entrypoint);
 			return;
 	}
 }
