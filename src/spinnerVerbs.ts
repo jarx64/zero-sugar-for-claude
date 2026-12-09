@@ -1,11 +1,5 @@
 import * as vscode from 'vscode';
-
-/**
- * Matches the contents of a JS array literal of plain double-quoted strings that
- * contains both "Clauding" and "Vibing" (the spinner verb list), without the brackets.
- */
-const SPINNER_VERBS_REGEX =
-	/(?<=\[)(?=(?:"[^"]*",)*"Clauding"[,\]])(?=(?:"[^"]*",)*"Vibing"[,\]])"[^"]*"(?:,"[^"]*")*(?=\])/g;
+import { SPINNER_VERBS_REGEX } from './spinnerRegex';
 
 /** Our replacement spinner verbs, in order. */
 export const PATCH_WORDS = ['Creating Magic', 'Doing Something', 'Making Changes'];

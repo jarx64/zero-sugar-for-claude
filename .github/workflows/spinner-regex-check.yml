@@ -1,0 +1,60 @@
+name: Spinner regex check
+
+# Every 12 hours, check SPINNER_VERBS_REGEX (src/spinnerRegex.ts) against the latest stable
+# Claude Code release. Fails, and opens or updates an issue, unless there is exactly 1 match.
+on:
+  schedule:
+    - cron: '0 */12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: spinner-regex-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check regex against latest anthropic.claude-code
+        id: check
+        # The flag silences the harmless "module type not specified" warning for src/spinnerRegex.ts.
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-spinner-regex.mjs
+
+      - name: Open or update alert issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.check.outputs.version || 'unknown' }}
+          MATCHES: ${{ steps.check.outputs.matches || 'n/a (check errored)' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          LABEL=spinner-regex-alert
+          gh label create "$LABEL" --color D93F0B \
+            --description "Spinner regex no longer matches the latest Claude Code" --force
+
+          BODY="SPINNER_VERBS_REGEX did not find exactly 1 spinner verb list in the latest Claude Code release.
+
+          - Claude Code version: \`$VERSION\`
+          - Matches: \`$MATCHES\` (expected 1)
+          - Run: $RUN_URL
+
+          Update \`src/spinnerRegex.ts\` (and \`REQUIRED_CLAUDE_CODE_VERSION\`) once the new layout is understood."
+
+          ISSUE=$(gh issue list --label "$LABEL" --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -n "$ISSUE" ]; then
+            gh issue comment "$ISSUE" --body "$BODY"
+          else
+            gh issue create --label "$LABEL" \
+              --title "Spinner regex check failed for Claude Code $VERSION" --body "$BODY"
+          fi
