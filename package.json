@@ -15,11 +15,13 @@
     "commands": [
       {
         "command": "zero-sugar-for-claude.patchClaudeCode",
-        "title": "Patch Claude Code"
+        "title": "Patch Claude Code",
+        "category": "Zero Sugar"
       },
       {
         "command": "zero-sugar-for-claude.unpatchClaudeCode",
-        "title": "Unpatch Claude Code"
+        "title": "Restore Claude Code",
+        "category": "Zero Sugar"
       }
     ]
   },
