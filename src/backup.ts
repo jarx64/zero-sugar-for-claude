@@ -6,13 +6,18 @@ const BACKUP_DIR = 'backup';
 /** How many version backups to keep; older ones are deleted. */
 const MAX_BACKUPS = 5;
 
-async function exists(uri: vscode.Uri): Promise<boolean> {
+export async function exists(uri: vscode.Uri): Promise<boolean> {
 	try {
 		await vscode.workspace.fs.stat(uri);
 		return true;
 	} catch {
 		return false;
 	}
+}
+
+/** Where the original entrypoint of `claudeVersion` is (or would be) backed up. */
+export function getBackupFile(storageRoot: vscode.Uri, claudeVersion: string): vscode.Uri {
+	return vscode.Uri.joinPath(storageRoot, BACKUP_DIR, claudeVersion, 'index.js');
 }
 
 /**
@@ -30,8 +35,8 @@ export async function backupEntrypoint(
 	entrypoint: vscode.Uri,
 ): Promise<vscode.Uri> {
 	const backupRoot = vscode.Uri.joinPath(storageRoot, BACKUP_DIR);
+	const backupFile = getBackupFile(storageRoot, claudeVersion);
 	const versionDir = vscode.Uri.joinPath(backupRoot, claudeVersion);
-	const backupFile = vscode.Uri.joinPath(versionDir, 'index.js');
 
 	if (!(await exists(backupFile))) {
 		await vscode.workspace.fs.createDirectory(versionDir);

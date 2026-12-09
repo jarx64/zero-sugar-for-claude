@@ -2,6 +2,7 @@
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
 import { claudeStatusCheck } from './claudeStatus';
+import { patchClaudeCode, unpatchClaudeCode } from './patch';
 
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
@@ -26,6 +27,8 @@ export function activate(context: vscode.ExtensionContext) {
 		vscode.commands.registerCommand('claude-lie-breaker.claudeStatusCheck', () =>
 			claudeStatusCheck(context.globalStorageUri),
 		),
+		vscode.commands.registerCommand('claude-lie-breaker.patchClaudeCode', () => patchClaudeCode(context)),
+		vscode.commands.registerCommand('claude-lie-breaker.unpatchClaudeCode', () => unpatchClaudeCode(context)),
 	);
 }
 

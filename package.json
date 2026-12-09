@@ -20,6 +20,14 @@
       {
         "command": "claude-lie-breaker.claudeStatusCheck",
         "title": "Claude Status Check"
+      },
+      {
+        "command": "claude-lie-breaker.patchClaudeCode",
+        "title": "Patch Claude Code"
+      },
+      {
+        "command": "claude-lie-breaker.unpatchClaudeCode",
+        "title": "Unpatch Claude Code"
       }
     ]
   },

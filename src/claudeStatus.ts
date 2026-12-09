@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { backupEntrypoint } from './backup';
+import { findSpinnerVerbList, isPatched } from './spinnerVerbs';
 
 /** Marketplace identifier of the Claude Code extension (case-insensitive). */
 export const CLAUDE_CODE_EXTENSION_ID = 'anthropic.claude-code';
@@ -61,46 +62,32 @@ async function installRequiredClaudeCode(): Promise<void> {
 			`${CLAUDE_CODE_EXTENSION_ID}@${REQUIRED_CLAUDE_CODE_VERSION}`,
 		);
 	} catch (err) {
-		vscode.window.showErrorMessage(
-			`Failed to install Claude Code v${REQUIRED_CLAUDE_CODE_VERSION}: ${err instanceof Error ? err.message : String(err)}`,
-		);
+		showError(`Failed to install Claude Code v${REQUIRED_CLAUDE_CODE_VERSION}`, err);
 		return;
 	}
 
+	await promptReload(`Claude Code v${REQUIRED_CLAUDE_CODE_VERSION} installed. Reload the window to finish.`);
+}
+
+/** Shows an error message describing `err`. */
+export function showError(prefix: string, err: unknown): void {
+	vscode.window.showErrorMessage(`${prefix}: ${err instanceof Error ? err.message : String(err)}`);
+}
+
+/** Asks the user to reload the window so Claude Code picks up the changed entrypoint. */
+export async function promptReload(message: string): Promise<void> {
 	const reload = 'Reload Window';
-	const choice = await vscode.window.showInformationMessage(
-		`Claude Code v${REQUIRED_CLAUDE_CODE_VERSION} installed. Reload the window to finish.`,
-		reload,
-	);
-	if (choice === reload) {
+	if ((await vscode.window.showInformationMessage(message, reload)) === reload) {
 		await vscode.commands.executeCommand('workbench.action.reloadWindow');
 	}
 }
 
 /**
- * Matches the contents of a JS array literal of plain double-quoted strings that
- * contains both "Clauding" and "Vibing" (the spinner verb list), without the brackets.
+ * Checks Claude Code is installed at the required version with its entrypoint present.
+ * Returns the entrypoint, or shows the matching error (with an install action when
+ * Claude Code is missing) and returns `undefined`.
  */
-const SPINNER_VERBS_REGEX =
-	/(?<=\[)(?=(?:"[^"]*",)*"Clauding"[,\]])(?=(?:"[^"]*",)*"Vibing"[,\]])"[^"]*"(?:,"[^"]*")*(?=\])/g;
-
-/** Reads the webview entrypoint and logs every match of {@link SPINNER_VERBS_REGEX}. */
-async function logSpinnerVerbMatches(entrypoint: vscode.Uri): Promise<void> {
-	const source = new TextDecoder('utf-8').decode(await vscode.workspace.fs.readFile(entrypoint));
-	const matches = source.match(SPINNER_VERBS_REGEX) ?? [];
-	console.log(`[claude-lie-breaker] ${matches.length} match(es) in ${entrypoint.fsPath}`);
-	if (matches.length !== 1) {
-		vscode.window.showErrorMessage(
-			`Claude Lie Breaker failed to parse Claude Code v${REQUIRED_CLAUDE_CODE_VERSION} ` +
-				`(expected exactly 1 spinner verb list, found ${matches.length}). ` +
-				`Please wait for the maintainer to update the parsing logic.`,
-		);
-		return;
-	}
-	console.log(matches[0]);
-}
-
-export async function claudeStatusCheck(storageRoot: vscode.Uri): Promise<void> {
+export async function requireClaudeCode(): Promise<vscode.Uri | undefined> {
 	const status = await getClaudeStatus();
 	const installAction = `Install Claude Code v${REQUIRED_CLAUDE_CODE_VERSION}`;
 
@@ -114,7 +101,7 @@ export async function claudeStatusCheck(storageRoot: vscode.Uri): Promise<void> 
 			if (choice === installAction) {
 				await installRequiredClaudeCode();
 			}
-			return;
+			return undefined;
 		}
 		case 'versionMismatch':
 			vscode.window.showErrorMessage(
@@ -122,26 +109,53 @@ export async function claudeStatusCheck(storageRoot: vscode.Uri): Promise<void> 
 					`Claude Lie Breaker only supports v${REQUIRED_CLAUDE_CODE_VERSION}. ` +
 					`Please upgrade Claude Lie Breaker, or wait for the developer to release a newer build.`,
 			);
-			return;
+			return undefined;
 		case 'entrypointMissing':
 			vscode.window.showErrorMessage(
 				`Cannot find Claude Code entrypoint: ${status.entrypoint.fsPath} (Claude Code v${REQUIRED_CLAUDE_CODE_VERSION}).`,
 			);
-			return;
+			return undefined;
 		case 'ok':
-			vscode.window.showInformationMessage(
-				`Claude Code v${REQUIRED_CLAUDE_CODE_VERSION} found. Entrypoint: ${status.entrypoint.fsPath}`,
-			);
-			try {
-				const backup = await backupEntrypoint(storageRoot, REQUIRED_CLAUDE_CODE_VERSION, status.entrypoint);
-				console.log(`[claude-lie-breaker] Entrypoint backup: ${backup.fsPath}`);
-			} catch (err) {
-				vscode.window.showErrorMessage(
-					`Failed to back up Claude Code entrypoint: ${err instanceof Error ? err.message : String(err)}`,
-				);
-				return;
-			}
-			await logSpinnerVerbMatches(status.entrypoint);
-			return;
+			return status.entrypoint;
 	}
+}
+
+/** Reads a file as UTF-8 text. */
+export async function readText(uri: vscode.Uri): Promise<string> {
+	return new TextDecoder('utf-8').decode(await vscode.workspace.fs.readFile(uri));
+}
+
+export async function claudeStatusCheck(storageRoot: vscode.Uri): Promise<void> {
+	const entrypoint = await requireClaudeCode();
+	if (!entrypoint) {
+		return;
+	}
+
+	let source: string;
+	try {
+		source = await readText(entrypoint);
+	} catch (err) {
+		showError('Failed to read Claude Code entrypoint', err);
+		return;
+	}
+
+	// A patched file must never be backed up as the "original", and no longer matches the regex.
+	if (isPatched(source)) {
+		vscode.window.showInformationMessage(
+			`Claude Code v${REQUIRED_CLAUDE_CODE_VERSION} found and patched. Entrypoint: ${entrypoint.fsPath}`,
+		);
+		return;
+	}
+
+	vscode.window.showInformationMessage(
+		`Claude Code v${REQUIRED_CLAUDE_CODE_VERSION} found. Entrypoint: ${entrypoint.fsPath}`,
+	);
+	try {
+		const backup = await backupEntrypoint(storageRoot, REQUIRED_CLAUDE_CODE_VERSION, entrypoint);
+		console.log(`[claude-lie-breaker] Entrypoint backup: ${backup.fsPath}`);
+	} catch (err) {
+		showError('Failed to back up Claude Code entrypoint', err);
+		return;
+	}
+	findSpinnerVerbList(source, REQUIRED_CLAUDE_CODE_VERSION);
 }
