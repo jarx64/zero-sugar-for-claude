@@ -9,10 +9,18 @@
   "categories": [
     "Other"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "onStartupFinished",
+    "onWebviewPanel:zeroSugarForClaude.panel"
+  ],
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
+      {
+        "command": "zero-sugar-for-claude.openPanel",
+        "title": "Panel",
+        "category": "Zero Sugar"
+      },
       {
         "command": "zero-sugar-for-claude.patchClaudeCode",
         "title": "Patch Claude Code",

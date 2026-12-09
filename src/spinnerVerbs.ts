@@ -1,4 +1,3 @@
-import * as vscode from 'vscode';
 import { SPINNER_VERBS_REGEX } from './spinnerRegex';
 
 /** Our replacement spinner verbs, in order. */
@@ -12,25 +11,27 @@ export function isPatched(source: string): boolean {
 	return source.includes(`[${PATCHED_LIST}]`);
 }
 
+export type SpinnerVerbListMatch = { found: true; index: number; text: string } | { found: false; count: number };
+
 /**
- * Finds Claude Code's spinner verb list in the entrypoint source. Requires exactly one
- * match; otherwise shows a parse-failure error and returns `undefined`.
+ * Finds Claude Code's spinner verb list in the entrypoint source. `found` only when there
+ * is exactly one match; otherwise reports how many there were. No UI.
  */
-export function findSpinnerVerbList(
-	source: string,
-	claudeVersion: string,
-): { index: number; text: string } | undefined {
+export function findSpinnerVerbList(source: string): SpinnerVerbListMatch {
 	const matches = [...source.matchAll(SPINNER_VERBS_REGEX)];
 	console.log(`[zero-sugar-for-claude] ${matches.length} spinner verb list match(es)`);
 	if (matches.length !== 1) {
-		vscode.window.showErrorMessage(
-			`Zero Sugar for Claude failed to parse Claude Code v${claudeVersion} ` +
-				`(expected exactly 1 spinner verb list, found ${matches.length}). ` +
-				`Please wait for the maintainer to update the parsing logic.`,
-		);
-		return undefined;
+		return { found: false, count: matches.length };
 	}
 	const [match] = matches;
-	console.log(match[0]);
-	return { index: match.index, text: match[0] };
+	return { found: true, index: match.index, text: match[0] };
+}
+
+/** User-facing message for a spinner verb list that could not be found exactly once. */
+export function parseErrorMessage(claudeVersion: string, count: number): string {
+	return (
+		`Zero Sugar for Claude failed to parse Claude Code v${claudeVersion} ` +
+		`(expected exactly 1 spinner verb list, found ${count}). ` +
+		`Please wait for the maintainer to update the parsing logic.`
+	);
 }

@@ -41,26 +41,22 @@ async function installClaudeCode(): Promise<void> {
 	await promptReload('Claude Code installed. Reload the window to finish.');
 }
 
+export type ClaudeCodeLookup =
+	| { kind: 'notInstalled' }
+	| ({ kind: 'entrypointMissing' } & ClaudeCode)
+	| ({ kind: 'ok' } & ClaudeCode);
+
 /**
- * Locates the installed Claude Code extension and its webview entrypoint. Shows an error
- * (with an install action when Claude Code is missing) and returns `undefined` otherwise.
+ * Locates the installed Claude Code extension and its webview entrypoint. No UI.
  *
  * Uses `extensionUri` rather than guessing the install folder: VS Code resolves the
  * versioned, platform-specific folder (e.g. `anthropic.claude-code-<version>-linux-x64`)
  * for any OS, and the URI also works in remote extension hosts (SSH, WSL, containers).
  */
-export async function requireClaudeCode(): Promise<ClaudeCode | undefined> {
+export async function findClaudeCode(): Promise<ClaudeCodeLookup> {
 	const extension = vscode.extensions.getExtension(CLAUDE_CODE_EXTENSION_ID);
 	if (!extension) {
-		const installAction = 'Install Claude Code';
-		const choice = await vscode.window.showErrorMessage(
-			`Claude Code extension (${CLAUDE_CODE_EXTENSION_ID}) is not installed.`,
-			installAction,
-		);
-		if (choice === installAction) {
-			await installClaudeCode();
-		}
-		return undefined;
+		return { kind: 'notInstalled' };
 	}
 
 	const version = String(extension.packageJSON?.version || 'unknown');
@@ -68,11 +64,18 @@ export async function requireClaudeCode(): Promise<ClaudeCode | undefined> {
 	try {
 		const stat = await vscode.workspace.fs.stat(entrypoint);
 		if (stat.type & vscode.FileType.File) {
-			return { version, entrypoint };
+			return { kind: 'ok', version, entrypoint };
 		}
 	} catch {
 		// stat throws FileSystemError.FileNotFound when the path does not exist.
 	}
-	vscode.window.showErrorMessage(`Cannot find Claude Code v${version} entrypoint: ${entrypoint.fsPath}`);
-	return undefined;
+	return { kind: 'entrypointMissing', version, entrypoint };
+}
+
+/** Error notification for a missing Claude Code, with a button that installs it. */
+export async function offerInstallClaudeCode(message: string): Promise<void> {
+	const installAction = 'Install Claude Code';
+	if ((await vscode.window.showErrorMessage(message, installAction)) === installAction) {
+		await installClaudeCode();
+	}
 }

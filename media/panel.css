@@ -1,0 +1,152 @@
+body {
+	font-family: var(--vscode-font-family);
+	font-size: var(--vscode-font-size);
+	color: var(--vscode-foreground);
+	background: var(--vscode-editor-background);
+	padding: 0 20px;
+}
+
+main {
+	max-width: 640px;
+	margin: 24px auto;
+}
+
+h1 {
+	font-size: 1.6em;
+	font-weight: 600;
+	margin: 0 0 8px;
+}
+
+h2 {
+	font-size: 1.15em;
+	font-weight: 600;
+	margin: 0 0 8px;
+}
+
+.lead {
+	color: var(--vscode-descriptionForeground);
+	line-height: 1.5;
+	margin: 0 0 20px;
+}
+
+.status {
+	font-weight: 600;
+	margin: 0 0 12px;
+}
+
+.actions,
+.reload,
+.footer {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+button {
+	font-family: inherit;
+	font-size: inherit;
+	padding: 6px 14px;
+	border: 1px solid var(--vscode-button-border, transparent);
+	border-radius: 2px;
+	color: var(--vscode-button-foreground);
+	background: var(--vscode-button-background);
+	cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+	background: var(--vscode-button-hoverBackground);
+}
+
+button:focus-visible {
+	outline: 1px solid var(--vscode-focusBorder);
+	outline-offset: 2px;
+}
+
+button.secondary {
+	color: var(--vscode-button-secondaryForeground);
+	background: var(--vscode-button-secondaryBackground);
+}
+
+button.secondary:hover:not(:disabled) {
+	background: var(--vscode-button-secondaryHoverBackground);
+}
+
+button:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.hint {
+	color: var(--vscode-descriptionForeground);
+	font-size: 0.92em;
+	margin: 6px 0 0;
+}
+
+.banner {
+	margin: 16px 0 0;
+	padding: 8px 12px;
+	border-left: 3px solid var(--vscode-focusBorder);
+	background: var(--vscode-textBlockQuote-background);
+	line-height: 1.5;
+}
+
+.banner.success {
+	border-left-color: var(--vscode-testing-iconPassed, #73c991);
+}
+
+.banner.error {
+	border-left-color: var(--vscode-errorForeground);
+}
+
+.banner.warning {
+	margin: 0 0 16px;
+	border-left-color: var(--vscode-editorWarning-foreground);
+}
+
+.reload {
+	margin-top: 12px;
+}
+
+.help {
+	margin-top: 32px;
+	padding-top: 16px;
+	border-top: 1px solid var(--vscode-widget-border, var(--vscode-panel-border));
+}
+
+.help p {
+	line-height: 1.6;
+}
+
+kbd {
+	font-family: var(--vscode-editor-font-family);
+	padding: 1px 5px;
+	border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border));
+	border-radius: 3px;
+	background: var(--vscode-keybindingLabel-background);
+	color: var(--vscode-keybindingLabel-foreground);
+}
+
+.gif,
+.gif-placeholder {
+	display: block;
+	width: 100%;
+	max-width: 560px;
+	margin-top: 12px;
+	border-radius: 4px;
+}
+
+.gif-placeholder {
+	box-sizing: border-box;
+	aspect-ratio: 16 / 9;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	text-align: center;
+	color: var(--vscode-descriptionForeground);
+	border: 2px dashed var(--vscode-widget-border, var(--vscode-panel-border));
+}
+
+.footer {
+	margin-top: 32px;
+}

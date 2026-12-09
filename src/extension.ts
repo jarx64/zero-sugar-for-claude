@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { registerPanel } from './panel';
 import { patchClaudeCode, unpatchClaudeCode } from './patch';
 
 export function activate(context: vscode.ExtensionContext) {
@@ -8,6 +9,7 @@ export function activate(context: vscode.ExtensionContext) {
 		vscode.commands.registerCommand('zero-sugar-for-claude.patchClaudeCode', () => patchClaudeCode(context)),
 		vscode.commands.registerCommand('zero-sugar-for-claude.unpatchClaudeCode', () => unpatchClaudeCode(context)),
 	);
+	registerPanel(context);
 }
 
 export function deactivate() {}
