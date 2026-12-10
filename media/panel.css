@@ -131,8 +131,8 @@ kbd {
 	color: var(--vscode-keybindingLabel-foreground);
 }
 
-.gif,
-.gif-placeholder {
+.showcase,
+.showcase-placeholder {
 	display: block;
 	width: 100%;
 	max-width: 560px;
@@ -140,7 +140,7 @@ kbd {
 	border-radius: 4px;
 }
 
-.gif-placeholder {
+.showcase-placeholder {
 	box-sizing: border-box;
 	aspect-ratio: 16 / 9;
 	display: flex;

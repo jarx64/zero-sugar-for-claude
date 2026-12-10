@@ -17,6 +17,14 @@
 	el('reload-button').addEventListener('click', () => send('reload'));
 	el('close').addEventListener('click', () => send('close'));
 
+	// Loop the showcase video, unless the user asked the OS for reduced motion.
+	const showcase = /** @type {HTMLVideoElement | null} */ (document.getElementById('showcase'));
+	if (showcase && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		showcase.play().catch(() => {
+			// Autoplay refused: the controls still let the user start it.
+		});
+	}
+
 	/** @param {HTMLElement} node @param {string | undefined} text */
 	function showText(node, text) {
 		node.hidden = !text;

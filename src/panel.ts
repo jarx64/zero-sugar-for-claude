@@ -7,7 +7,7 @@ const VIEW_TYPE = 'zeroSugarForClaude.panel';
 const WELCOME_SHOWN_KEY = 'zeroSugarForClaude.welcomeShown';
 /** Claude Code version for which the panel last opened itself because the patch was lost. */
 const LOST_SHOWN_KEY = 'zeroSugarForClaude.lostShownFor';
-const GIF_PATH = ['media', 'command-palette.gif'];
+const SHOWCASE_PATH = ['media', 'command-palette-showcase.mp4'];
 
 type Action = 'patch' | 'restore';
 
@@ -128,14 +128,16 @@ export class ZeroSugarPanel {
 	private async render(): Promise<void> {
 		const webview = this.panel.webview;
 		const media = (file: string) => webview.asWebviewUri(vscode.Uri.joinPath(this.context.extensionUri, 'media', file));
-		const gif = vscode.Uri.joinPath(this.context.extensionUri, ...GIF_PATH);
+		const showcase = vscode.Uri.joinPath(this.context.extensionUri, ...SHOWCASE_PATH);
 		const nonce = makeNonce();
 		const shortcut = process.platform === 'darwin' ? '⇧⌘P' : 'Ctrl+Shift+P';
 
-		const gifHtml = (await exists(gif))
-			? `<img class="gif" src="${webview.asWebviewUri(gif)}" alt="Opening Zero Sugar: Panel from the Command Palette">`
-			: `<div class="gif-placeholder" role="img" aria-label="Animation placeholder">
-					GIF coming soon: opening <strong>Zero Sugar: Panel</strong> from the Command Palette
+		// No autoplay attribute: media/panel.js starts it unless the user prefers reduced motion.
+		const showcaseHtml = (await exists(showcase))
+			? `<video id="showcase" class="showcase" src="${webview.asWebviewUri(showcase)}" muted loop playsinline controls
+					preload="metadata" aria-label="Screen recording: opening the Command Palette, running Zero Sugar: Panel, clicking Patch Claude Code, then Reload Window, after which the panel shows Claude Code as patched."></video>`
+			: `<div class="showcase-placeholder" role="img" aria-label="Video placeholder">
+					Video coming soon: opening <strong>Zero Sugar: Panel</strong> from the Command Palette
 				</div>`;
 
 		this.panel.webview.html = /* html */ `<!DOCTYPE html>
@@ -143,7 +145,7 @@ export class ZeroSugarPanel {
 <head>
 	<meta charset="UTF-8">
 	<meta http-equiv="Content-Security-Policy"
-		content="default-src 'none'; style-src ${webview.cspSource}; img-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
+		content="default-src 'none'; style-src ${webview.cspSource}; img-src ${webview.cspSource}; media-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<link rel="stylesheet" href="${media('panel.css')}">
 	<title>Zero Sugar</title>
@@ -174,7 +176,7 @@ export class ZeroSugarPanel {
 		<section class="help" aria-labelledby="help-title">
 			<h2 id="help-title">Open this panel anytime</h2>
 			<p>Press <kbd>${shortcut}</kbd> to open the Command Palette, type <strong>Zero Sugar: Panel</strong>, and press <kbd>Enter</kbd>.</p>
-			${gifHtml}
+			${showcaseHtml}
 		</section>
 
 		<div class="footer">
