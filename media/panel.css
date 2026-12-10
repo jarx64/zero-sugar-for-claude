@@ -1,3 +1,8 @@
+/* Author display rules (e.g. .reload { display: flex }) would otherwise override [hidden]. */
+[hidden] {
+	display: none !important;
+}
+
 body {
 	font-family: var(--vscode-font-family);
 	font-size: var(--vscode-font-size);

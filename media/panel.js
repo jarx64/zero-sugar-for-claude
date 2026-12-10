@@ -73,7 +73,9 @@
 		messageNode.className = `banner ${message?.kind ?? ''}`;
 		messageNode.setAttribute('role', message?.kind === 'error' ? 'alert' : 'status');
 
-		el('reload').hidden = !pendingReload;
+		// Reloading only matters after Patch or Restore changed the file.
+		/** @type {HTMLButtonElement} */ (el('reload-button')).disabled = busy || !pendingReload;
+		el('reload-hint').hidden = Boolean(pendingReload);
 	}
 
 	window.addEventListener('message', (event) => {

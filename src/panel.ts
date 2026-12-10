@@ -166,9 +166,10 @@ export class ZeroSugarPanel {
 
 		<div id="message" class="banner" role="status" aria-live="polite" hidden></div>
 
-		<div id="reload" class="reload" hidden>
-			<button id="reload-button" type="button">Reload Window</button>
+		<div class="reload">
+			<button id="reload-button" type="button" disabled aria-describedby="reload-hint">Reload Window</button>
 		</div>
+		<p id="reload-hint" class="hint">Reload is only needed after you patch or restore.</p>
 
 		<section class="help" aria-labelledby="help-title">
 			<h2 id="help-title">Open this panel anytime</h2>
