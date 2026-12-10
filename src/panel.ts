@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { exists } from './backup';
 import { ActionResult, applyPatch, getPatchStatus, onDidChangePatch, PatchStatus, restoreOriginal } from './patch';
+import { PATCH_WORDS } from './spinnerVerbs';
 
 const VIEW_TYPE = 'zeroSugarForClaude.panel';
 /** Set once the panel has been opened automatically on first activation. */
@@ -154,7 +155,7 @@ export class ZeroSugarPanel {
 	<main id="main" aria-busy="true">
 		<h1>Zero Sugar for Claude</h1>
 		<p class="lead">Replaces Claude Code's sugary spinner words ("Clauding", "Vibing", …) with plain ones:
-			<em>Creating Magic</em>, <em>Doing Something</em>, <em>Making Changes</em>.</p>
+			${PATCH_WORDS.map((word) => `<em>${escapeHtml(word)}</em>`).join(', ')}.</p>
 
 		<div id="lost" class="banner warning" role="alert" hidden></div>
 
@@ -201,6 +202,10 @@ function webviewOptions(context: vscode.ExtensionContext): vscode.WebviewOptions
 		enableScripts: true,
 		localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media')],
 	};
+}
+
+function escapeHtml(text: string): string {
+	return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 }
 
 function makeNonce(): string {

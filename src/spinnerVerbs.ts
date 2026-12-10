@@ -1,7 +1,12 @@
+import patchWords from './patchWords.json';
 import { SPINNER_VERBS_REGEX } from './spinnerRegex';
 
-/** Our replacement spinner verbs, in order. */
-export const PATCH_WORDS = ['Creating Magic', 'Doing Something', 'Making Changes'];
+/** Our replacement spinner verbs, in order. Edit src/patchWords.json to change them. */
+export const PATCH_WORDS: readonly string[] = patchWords;
+
+if (PATCH_WORDS.length === 0 || PATCH_WORDS.some((word) => word.trim() === '')) {
+	throw new Error('src/patchWords.json must be a non-empty array of non-empty strings.');
+}
 
 /** {@link PATCH_WORDS} as the contents of a JS array literal (no brackets). */
 export const PATCHED_LIST = PATCH_WORDS.map((word) => JSON.stringify(word)).join(',');
