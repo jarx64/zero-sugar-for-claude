@@ -3,8 +3,10 @@ import { ActionResult, applyPatch, getPatchStatus, onDidChangePatch, PatchStatus
 import { PATCH_WORDS } from './spinnerVerbs';
 
 const VIEW_TYPE = 'zeroSugarForClaude.panel';
-/** Set once the panel has been opened automatically on first activation. */
-const WELCOME_SHOWN_KEY = 'zeroSugarForClaude.welcomeShown';
+/** Legacy flag (up to 0.0.3) set once the panel had opened on first activation; now cleared. */
+const LEGACY_WELCOME_SHOWN_KEY = 'zeroSugarForClaude.welcomeShown';
+/** Extension version for which the panel last opened itself (on install or update). */
+const VERSION_SHOWN_KEY = 'zeroSugarForClaude.versionShown';
 /** Claude Code version for which the panel last opened itself because the patch was lost. */
 const LOST_SHOWN_KEY = 'zeroSugarForClaude.lostShownFor';
 /**
@@ -234,12 +236,15 @@ function makeNonce(): string {
 }
 
 /**
- * Opens the panel by itself on first activation, and when the user had patched Claude Code
- * but it is no longer patched (at most once per installed Claude Code version).
+ * Opens the panel by itself on first activation and after each update of this extension
+ * (once per extension version), and when the user had patched Claude Code but it is no longer
+ * patched (at most once per installed Claude Code version).
  */
 async function autoOpenIfNeeded(context: vscode.ExtensionContext): Promise<void> {
-	if (!context.globalState.get<boolean>(WELCOME_SHOWN_KEY)) {
-		await context.globalState.update(WELCOME_SHOWN_KEY, true);
+	const version = String(context.extension.packageJSON.version);
+	if (context.globalState.get<string>(VERSION_SHOWN_KEY) !== version) {
+		await context.globalState.update(VERSION_SHOWN_KEY, version);
+		await context.globalState.update(LEGACY_WELCOME_SHOWN_KEY, undefined);
 		await ZeroSugarPanel.createOrShow(context);
 		return;
 	}

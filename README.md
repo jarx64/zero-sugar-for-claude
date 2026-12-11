@@ -18,7 +18,7 @@ One click to patch, one click to restore. The original file is backed up before 
 
 ## Usage
 
-The Zero Sugar panel opens by itself the first time the extension starts.
+The Zero Sugar panel opens by itself the first time the extension starts, and again once after each update of the extension.
 
 1. Click **Patch Claude Code**.
 2. Click **Reload Window** when asked. The panel comes back and shows that Claude Code is patched.
