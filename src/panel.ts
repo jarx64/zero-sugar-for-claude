@@ -1,5 +1,13 @@
 import * as vscode from 'vscode';
-import { ActionResult, applyPatch, getPatchStatus, onDidChangePatch, PatchStatus, restoreOriginal } from './patch';
+import {
+	ActionResult,
+	applyPatch,
+	getPatchStatus,
+	onDidChangePatch,
+	PatchStatus,
+	restoreOriginal,
+	restoreStalePatch,
+} from './patch';
 import { PATCH_WORDS } from './spinnerVerbs';
 
 const VIEW_TYPE = 'zeroSugarForClaude.panel';
@@ -237,7 +245,7 @@ function makeNonce(): string {
 
 /**
  * Opens the panel by itself on first activation and after each update of this extension
- * (once per extension version), and when the user had patched Claude Code but it is no longer
+ * (once per extension version, after removing a patch left by the previous version), and when the user had patched Claude Code but it is no longer
  * patched (at most once per installed Claude Code version).
  */
 async function autoOpenIfNeeded(context: vscode.ExtensionContext): Promise<void> {
@@ -245,6 +253,12 @@ async function autoOpenIfNeeded(context: vscode.ExtensionContext): Promise<void>
 	if (context.globalState.get<string>(VERSION_SHOWN_KEY) !== version) {
 		await context.globalState.update(VERSION_SHOWN_KEY, version);
 		await context.globalState.update(LEGACY_WELCOME_SHOWN_KEY, undefined);
+		// A patch from our previous version has words this version doesn't recognize, so the
+		// panel couldn't parse Claude Code: put the original back first.
+		const restored = await restoreStalePatch(context);
+		if (restored) {
+			lastMessage = restored.outcome === 'error' ? messageFor(restored) : { kind: 'info', text: restored.message };
+		}
 		await ZeroSugarPanel.createOrShow(context);
 		return;
 	}

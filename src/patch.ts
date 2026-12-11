@@ -108,6 +108,74 @@ async function exclusive(action: PatchChange['action'], run: () => Promise<Actio
 	return result;
 }
 
+/**
+ * The backup of Claude Code v`version`'s original entrypoint, when `source` (the installed
+ * entrypoint) carries a patch from an older Zero Sugar release. Such a patch has an older word
+ * list, which {@link isPatched} does not recognize, and Claude's own list is gone. It counts as
+ * stale only when no spinner verb list is left and the backup for this exact version really is
+ * the original (exactly one list), so nothing else is ever overwritten.
+ */
+async function findStalePatch(
+	context: vscode.ExtensionContext,
+	version: string,
+	source: string,
+): Promise<{ backup: vscode.Uri; original: string } | undefined> {
+	if (isPatched(source)) {
+		return undefined;
+	}
+	const list = findSpinnerVerbList(source);
+	if (list.found || list.count !== 0) {
+		return undefined;
+	}
+	const backup = getBackupFile(context.globalStorageUri, version);
+	if (!(await exists(backup))) {
+		return undefined;
+	}
+	const original = await readText(backup);
+	return findSpinnerVerbList(original).found ? { backup, original } : undefined;
+}
+
+/**
+ * After this extension is updated: if Claude Code still carries a patch from an older Zero Sugar
+ * release, puts its original entrypoint back from the backup, so the panel can parse it and Patch
+ * applies the current words. Clears the patch intent, so no "patch lost" banner shows: the
+ * returned message asks the user to patch again. No UI; does not fire {@link onDidChangePatch}.
+ *
+ * @returns undefined when there was nothing to restore (or Patch/Restore was running).
+ */
+export async function restoreStalePatch(context: vscode.ExtensionContext): Promise<ActionResult | undefined> {
+	if (running) {
+		return undefined;
+	}
+	running = true;
+	try {
+		const claude = await findClaudeCode();
+		if (claude.kind !== 'ok') {
+			return undefined;
+		}
+		const { version, entrypoint } = claude;
+		const stale = await findStalePatch(context, version, await readText(entrypoint));
+		if (!stale) {
+			return undefined;
+		}
+		await vscode.workspace.fs.copy(stale.backup, entrypoint, { overwrite: true });
+		await setPatchIntent(context, undefined);
+		return {
+			outcome: 'done',
+			message:
+				`Zero Sugar was updated, so the patch from its previous version was removed from Claude Code v${version} ` +
+				`(restored from the backup). Patch again to use the current words.`,
+		};
+	} catch (err) {
+		return {
+			outcome: 'error',
+			message: `Failed to remove the patch made by a previous Zero Sugar version: ${errorText(err)}`,
+		};
+	} finally {
+		running = false;
+	}
+}
+
 /** Backs up the original entrypoint, then replaces the spinner verbs with ours. No UI. */
 export function applyPatch(context: vscode.ExtensionContext): Promise<ActionResult> {
 	return exclusive('patch', async () => {
@@ -132,9 +200,18 @@ export function applyPatch(context: vscode.ExtensionContext): Promise<ActionResu
 			return { outcome: 'noop', message: `Claude Code v${version} is already patched. Nothing to do.` };
 		}
 
-		const list = findSpinnerVerbList(source);
+		let list = findSpinnerVerbList(source);
 		if (!list.found) {
-			return { outcome: 'error', message: parseErrorMessage(version, list.count) };
+			// Patched by an older Zero Sugar release: patch the original from the backup instead.
+			const stale = await findStalePatch(context, version, source);
+			if (!stale) {
+				return { outcome: 'error', message: parseErrorMessage(version, list.count) };
+			}
+			source = stale.original;
+			list = findSpinnerVerbList(source);
+			if (!list.found) {
+				return { outcome: 'error', message: parseErrorMessage(version, list.count) };
+			}
 		}
 
 		// Never patch without a backup of the original to roll back to.
@@ -178,7 +255,8 @@ export function restoreOriginal(context: vscode.ExtensionContext): Promise<Actio
 			return { outcome: 'error', message: `Failed to read Claude Code entrypoint: ${errorText(err)}` };
 		}
 
-		if (!isPatched(source)) {
+		// A patch from an older Zero Sugar release is restored like a current one.
+		if (!isPatched(source) && !(await findStalePatch(context, version, source))) {
 			await setPatchIntent(context, undefined);
 			return { outcome: 'noop', message: `Claude Code v${version} is not patched. Nothing to restore.` };
 		}
