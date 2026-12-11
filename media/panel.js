@@ -17,12 +17,22 @@
 	el('reload-button').addEventListener('click', () => send('reload'));
 	el('close').addEventListener('click', () => send('close'));
 
-	// Loop the showcase video, unless the user asked the OS for reduced motion.
-	const showcase = /** @type {HTMLVideoElement | null} */ (document.getElementById('showcase'));
-	if (showcase && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-		showcase.play().catch(() => {
-			// Autoplay refused: the controls still let the user start it.
+	// Loop the showcase videos, unless the user asked the OS for reduced motion. They are
+	// streamed from a CDN: if one can't load (offline, blocked), show its fallback link instead.
+	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	for (const video of /** @type {NodeListOf<HTMLVideoElement>} */ (document.querySelectorAll('video.showcase'))) {
+		video.addEventListener('error', () => {
+			video.hidden = true;
+			const fallback = /** @type {HTMLElement | null} */ (video.nextElementSibling);
+			if (fallback) {
+				fallback.hidden = false;
+			}
 		});
+		if (!reducedMotion) {
+			video.play().catch(() => {
+				// Autoplay refused: the controls still let the user start it.
+			});
+		}
 	}
 
 	/** @param {HTMLElement} node @param {string | undefined} text */

@@ -1,5 +1,4 @@
 import * as vscode from 'vscode';
-import { exists } from './backup';
 import { ActionResult, applyPatch, getPatchStatus, onDidChangePatch, PatchStatus, restoreOriginal } from './patch';
 import { PATCH_WORDS } from './spinnerVerbs';
 
@@ -8,7 +7,16 @@ const VIEW_TYPE = 'zeroSugarForClaude.panel';
 const WELCOME_SHOWN_KEY = 'zeroSugarForClaude.welcomeShown';
 /** Claude Code version for which the panel last opened itself because the patch was lost. */
 const LOST_SHOWN_KEY = 'zeroSugarForClaude.lostShownFor';
-const SHOWCASE_PATH = ['media', 'command-palette-showcase.mp4'];
+/**
+ * Showcase videos are streamed from the GitHub repo through jsDelivr rather than bundled, to keep
+ * the VSIX small (media/*.mp4 is in .vscodeignore). With no version in the URL, jsDelivr serves
+ * the file from the latest release tag, so a new video only shows up once a tag containing it
+ * is pushed. jsDelivr serves video/mp4 with range requests, which <video> needs.
+ */
+const MEDIA_CDN = 'https://cdn.jsdelivr.net/gh/jarx64/zero-sugar-for-claude/media/';
+const MEDIA_CDN_ORIGIN = new URL(MEDIA_CDN).origin;
+const COMMAND_PALETTE_VIDEO = `${MEDIA_CDN}command-palette-showcase.mp4`;
+const PATCHED_VIDEO = `${MEDIA_CDN}patching-showcase.mp4`;
 
 type Action = 'patch' | 'restore';
 
@@ -129,24 +137,15 @@ export class ZeroSugarPanel {
 	private async render(): Promise<void> {
 		const webview = this.panel.webview;
 		const media = (file: string) => webview.asWebviewUri(vscode.Uri.joinPath(this.context.extensionUri, 'media', file));
-		const showcase = vscode.Uri.joinPath(this.context.extensionUri, ...SHOWCASE_PATH);
 		const nonce = makeNonce();
 		const shortcut = process.platform === 'darwin' ? '⇧⌘P' : 'Ctrl+Shift+P';
-
-		// No autoplay attribute: media/panel.js starts it unless the user prefers reduced motion.
-		const showcaseHtml = (await exists(showcase))
-			? `<video id="showcase" class="showcase" src="${webview.asWebviewUri(showcase)}" muted loop playsinline controls
-					preload="metadata" aria-label="Screen recording: opening the Command Palette, running Zero Sugar: Panel, clicking Patch Claude Code, then Reload Window, after which the panel shows Claude Code as patched."></video>`
-			: `<div class="showcase-placeholder" role="img" aria-label="Video placeholder">
-					Video coming soon: opening <strong>Zero Sugar: Panel</strong> from the Command Palette
-				</div>`;
 
 		this.panel.webview.html = /* html */ `<!DOCTYPE html>
 <html lang="en">
 <head>
 	<meta charset="UTF-8">
 	<meta http-equiv="Content-Security-Policy"
-		content="default-src 'none'; style-src ${webview.cspSource}; img-src ${webview.cspSource}; media-src ${webview.cspSource}; script-src 'nonce-${nonce}';">
+		content="default-src 'none'; style-src ${webview.cspSource}; img-src ${webview.cspSource}; media-src ${webview.cspSource} ${MEDIA_CDN_ORIGIN}; script-src 'nonce-${nonce}';">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<link rel="stylesheet" href="${media('panel.css')}">
 	<title>Zero Sugar</title>
@@ -175,10 +174,16 @@ export class ZeroSugarPanel {
 		</div>
 		<p id="reload-hint" class="hint">Reload is only needed after you patch or restore.</p>
 
+		<section class="help" aria-labelledby="preview-title">
+			<h2 id="preview-title">What it looks like once patched</h2>
+			<p>Claude Code works as usual. Only the spinner word changes.</p>
+			${showcaseVideo(PATCHED_VIDEO, 'Screen recording: asking Claude Code a question in a patched VS Code. While Claude answers, the spinner shows one of the honest words instead of a whimsical one.')}
+		</section>
+
 		<section class="help" aria-labelledby="help-title">
 			<h2 id="help-title">Open this panel anytime</h2>
 			<p>Press <kbd>${shortcut}</kbd> to open the Command Palette, type <strong>Zero Sugar: Panel</strong>, and press <kbd>Enter</kbd>.</p>
-			${showcaseHtml}
+			${showcaseVideo(COMMAND_PALETTE_VIDEO, 'Screen recording: opening the Command Palette, running Zero Sugar: Panel, clicking Patch Claude Code, then Reload Window, after which the panel shows Claude Code as patched.')}
 		</section>
 
 		<div class="footer">
@@ -203,6 +208,20 @@ function webviewOptions(context: vscode.ExtensionContext): vscode.WebviewOptions
 		enableScripts: true,
 		localResourceRoots: [vscode.Uri.joinPath(context.extensionUri, 'media')],
 	};
+}
+
+/**
+ * A looping showcase video plus the fallback media/panel.js shows if it can't load (offline,
+ * CDN blocked). No autoplay attribute: panel.js starts it unless the user prefers reduced motion.
+ */
+function showcaseVideo(url: string, label: string): string {
+	return `<div class="showcase-wrap">
+				<video class="showcase" src="${url}" muted loop playsinline controls preload="metadata"
+					aria-label="${escapeHtml(label)}"></video>
+				<div class="showcase-placeholder" hidden>
+					<span>Couldn't load the video. <a href="${url}">Open it in your browser</a>.</span>
+				</div>
+			</div>`;
 }
 
 function escapeHtml(text: string): string {
