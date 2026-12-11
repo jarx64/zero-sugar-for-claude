@@ -2,7 +2,7 @@
   "name": "zero-sugar-for-claude",
   "displayName": "Zero Sugar for Claude",
   "description": "Swap Claude Code's whimsical spinner words (\"Clauding\", \"Vibing\", …) for plain ones. One-click patch and restore, with automatic backups.",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "jarx64",
   "license": "GPL-3.0-only",
   "icon": "images/icon.png",
