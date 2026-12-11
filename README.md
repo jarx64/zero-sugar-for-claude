@@ -104,10 +104,12 @@ node scripts/check-spinner-regex.mjs
 
 [.github/workflows/spinner-regex-check.yml](.github/workflows/spinner-regex-check.yml) runs this every 12 hours and opens an issue if it fails.
 
-Publishing is automated by [.github/workflows/publish.yml](.github/workflows/publish.yml) using Marketplace Trusted Publishing (no access token needed). To release:
+Publishing is automated by [.github/workflows/publish.yml](.github/workflows/publish.yml) using Marketplace Trusted Publishing (no access token needed). The version lives only in `package.json`; the release tag is created from it. To release:
 
-1. Bump `version` in `package.json` and add a `CHANGELOG.md` entry.
-2. Commit, then tag and push: `git tag v0.0.2 && git push origin master v0.0.2`.
+1. Add a `CHANGELOG.md` entry and commit it (the working tree must be clean).
+2. Run `npm version patch -m "chore: release v%s"` (or `minor`, `major`, or an exact version such as `0.1.0`).
+
+This type-checks and lints, bumps `version` in `package.json`, commits it, tags it (e.g. `v0.0.5`), and pushes the commit and the tag, which starts the publish workflow.
 
 ## Release Notes
 
