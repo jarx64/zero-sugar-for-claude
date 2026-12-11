@@ -1,7 +1,7 @@
 {
   "name": "zero-sugar-for-claude",
   "displayName": "Zero Sugar for Claude",
-  "description": "Swap Claude Code's whimsical spinner words (\"Clauding\", \"Vibing\", …) for plain ones. One-click patch and restore, with automatic backups.",
+  "description": "Makes Claude Code's spinner tell the truth. Swaps the whimsical words (\"Clauding\", \"Vibing\", …) for brutally honest ones. Explicit language. One-click patch and restore, with automatic backups.",
   "version": "0.0.2",
   "publisher": "jarx64",
   "license": "GPL-3.0-only",
@@ -27,8 +27,11 @@
     "spinner",
     "status",
     "patch",
-    "plain",
-    "no whimsy"
+    "honest",
+    "truth",
+    "funny",
+    "nsfw",
+    "explicit"
   ],
   "activationEvents": [
     "onStartupFinished",

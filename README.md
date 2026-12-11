@@ -1,12 +1,18 @@
 # Zero Sugar for Claude
 
-Claude Code's spinner cycles through about ninety whimsical words while it works: *Clauding*, *Vibing*, *Combobulating*, and so on. Zero Sugar swaps them for three plain ones:
+**No sugarcoating.** Claude Code's spinner says *Clauding*, *Vibing* and *Combobulating* while it works. Zero Sugar makes it tell the truth instead:
 
-- *Creating Magic*
-- *Doing Something*
-- *Making Changes*
+- *Hallucinating Like a Fucking Idiot*
+- *Pretending I Know This Shit*
+- *Creating Tomorrow's Incident Report*
+- *Gaslighting the Compiler*
+- …and about 120 more like them.
 
 One click to patch, one click to restore. The original file is backed up before anything changes.
+
+> ⚠️ **Explicit language.** The replacement words are crude and profane. Don't install this on a screen you share with your boss, your kids or a conference audience.
+
+> Zero Sugar only changes the spinner text. It does not change what Claude says, writes or does, and it won't make Claude any more accurate.
 
 > Zero Sugar is an independent project. It is not made by, affiliated with, or endorsed by Anthropic. Claude and Claude Code are trademarks of Anthropic.
 
@@ -30,7 +36,7 @@ You can open the panel anytime: press `Ctrl+Shift+P` (`Cmd+Shift+P` on macOS), t
 
 ## How it works
 
-- Zero Sugar edits one file inside the installed Claude Code extension: `webview/index.js`. It replaces the spinner word list and nothing else.
+- Zero Sugar edits one file inside the installed Claude Code extension: `webview/index.js`. It replaces the spinner word list and nothing else. Claude's model, prompts and answers are untouched.
 - Before the first change, it copies the original file to the extension's global storage, one copy per Claude Code version. The 5 most recent backups are kept.
 - **Restore** copies the backup back over the patched file.
 - It refuses to patch if it can't find exactly one spinner word list, so an unfamiliar Claude Code release is left untouched.
@@ -51,6 +57,7 @@ This extension does not contribute any settings.
 ## Known Issues
 
 - **Restore before uninstalling.** Uninstalling Zero Sugar does not undo the patch. If you've already uninstalled it, reinstall Claude Code to get the original words back.
+- **Restore before updating from 0.0.1.** 0.0.1 used a different word list, and later versions don't recognize its patch, so Patch and Restore both fail. If that happens, reinstall Claude Code, then click **Patch Claude Code**.
 - If a Claude Code release changes how the spinner words are stored, Patch shows a "failed to parse" message until Zero Sugar is updated. A scheduled check watches every new Claude Code release for this.
 
 Please report problems on [GitHub Issues](https://github.com/jarx64/zero-sugar-for-claude/issues).
@@ -74,6 +81,8 @@ Watch mode:
 ```bash
 pnpm run watch
 ```
+
+Change the spinner words: edit [src/patchWords.json](src/patchWords.json) (a non-empty array of non-empty strings), then rebuild. Restore Claude Code *before* installing the rebuilt extension: a build with a different list doesn't recognize the old patch.
 
 Run tests:
 

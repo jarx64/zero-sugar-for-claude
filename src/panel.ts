@@ -154,8 +154,9 @@ export class ZeroSugarPanel {
 <body>
 	<main id="main" aria-busy="true">
 		<h1>Zero Sugar for Claude</h1>
-		<p class="lead">Replaces Claude Code's sugary spinner words ("Clauding", "Vibing", …) with plain ones:
-			${PATCH_WORDS.map((word) => `<em>${escapeHtml(word)}</em>`).join(', ')}.</p>
+		<p class="lead">No sugarcoating. Makes Claude Code's spinner tell the truth: its whimsical words ("Clauding", "Vibing", …)
+			become ${PATCH_WORDS.length} honest ones.
+			Explicit language. Only the spinner text changes, not what Claude says or does.</p>
 
 		<div id="lost" class="banner warning" role="alert" hidden></div>
 
