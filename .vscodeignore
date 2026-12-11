@@ -20,3 +20,5 @@ CLAUDE.md
 .github/**
 scripts/**
 media/*.mp4
+media/*.gif
+media/*.jpg

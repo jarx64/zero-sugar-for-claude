@@ -10,6 +10,10 @@
 
 One click to patch, one click to restore. The original file is backed up before anything changes.
 
+[![Asking Claude Code a question in a patched VS Code: while Claude answers, the spinner shows one of the honest words instead of a whimsical one.](media/patching-showcase.gif)](https://cdn.jsdelivr.net/gh/jarx64/zero-sugar-for-claude/media/patching-showcase.mp4)
+
+*Claude Code works as usual; only the spinner word changes. Click for the full-quality video.*
+
 > ⚠️ **Explicit language.** The replacement words are crude and profane. Don't install this on a screen you share with your boss, your kids or a conference audience.
 
 > Zero Sugar only changes the spinner text. It does not change what Claude says, writes or does, and it won't make Claude any more accurate.
@@ -25,6 +29,10 @@ The Zero Sugar panel opens by itself the first time the extension starts, and ag
 3. To undo, click **Restore Claude Code**, then reload again.
 
 You can open the panel anytime: press `Ctrl+Shift+P` (`Cmd+Shift+P` on macOS), type **Zero Sugar: Panel**, and press `Enter`.
+
+[![The Command Palette filtered by "zero", listing Zero Sugar: Panel, Zero Sugar: Patch Claude Code and Zero Sugar: Restore Claude Code.](media/command-palette-showcase.jpg)](https://cdn.jsdelivr.net/gh/jarx64/zero-sugar-for-claude/media/command-palette-showcase.mp4)
+
+*Click to watch the whole flow: open the panel, patch, reload.*
 
 ### Commands
 
