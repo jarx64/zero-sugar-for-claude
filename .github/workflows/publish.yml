@@ -50,6 +50,12 @@ jobs:
             exit 1
           fi
 
+      - name: Check spinner regex against latest Claude Code
+        # Same check as spinner-regex-check.yml: refuse to publish if SPINNER_VERBS_REGEX
+        # doesn't find exactly 1 spinner verb list in the latest stable Claude Code.
+        # The flag silences the harmless "module type not specified" warning for src/spinnerRegex.ts.
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-spinner-regex.mjs
+
       - name: Package extension
         # vscode:prepublish runs type-check, lint and the production esbuild bundle.
         run: pnpm exec vsce package --no-dependencies --out extension.vsix
