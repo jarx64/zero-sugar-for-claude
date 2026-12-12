@@ -1,18 +1,12 @@
 # Zero Sugar for Claude
 
-**No sugarcoating.** Claude Code's spinner says *Clauding*, *Vibing* and *Combobulating* while it works. Zero Sugar makes it tell the truth instead:
-
-- *Hallucinating Like a Fucking Idiot*
-- *Pretending I Know This Shit*
-- *Creating Tomorrow's Incident Report*
-- *Gaslighting the Compiler*
-- …and about 120 more like them.
+**No sugarcoating.** Claude Code's spinner says *Clauding*, *Vibing* and *Combobulating* while it works. Zero Sugar makes it tell the truth instead.
 
 One click to patch, one click to restore. The original file is backed up before anything changes.
 
-[![Asking Claude Code a question in a patched VS Code: while Claude answers, the spinner shows one of the honest words instead of a whimsical one.](media/patching-showcase.gif)](https://cdn.jsdelivr.net/gh/jarx64/zero-sugar-for-claude/media/patching-showcase.mp4)
+![Asking Claude Code a question in a patched VS Code: while Claude answers, the spinner shows one of the honest words instead of a whimsical one.](https://cdn.jsdelivr.net/gh/jarx64/zero-sugar-for-claude/media/patching-showcase.gif)
 
-*Claude Code works as usual; only the spinner word changes. Click for the full-quality video.*
+*Claude Code works as usual; only the spinner word changes.*
 
 > ⚠️ **Explicit language.** The replacement words are crude and profane. Don't install this on a screen you share with your boss, your kids or a conference audience.
 
@@ -30,9 +24,9 @@ The Zero Sugar panel opens by itself the first time the extension starts, and ag
 
 You can open the panel anytime: press `Ctrl+Shift+P` (`Cmd+Shift+P` on macOS), type **Zero Sugar: Panel**, and press `Enter`.
 
-[![The Command Palette filtered by "zero", listing Zero Sugar: Panel, Zero Sugar: Patch Claude Code and Zero Sugar: Restore Claude Code.](media/command-palette-showcase.jpg)](https://cdn.jsdelivr.net/gh/jarx64/zero-sugar-for-claude/media/command-palette-showcase.mp4)
+![Opening the Command Palette, typing "zero" and choosing Zero Sugar: Panel, then clicking Patch Claude Code and Reload Window in the panel.](https://cdn.jsdelivr.net/gh/jarx64/zero-sugar-for-claude/media/command-palette-showcase.gif)
 
-*Click to watch the whole flow: open the panel, patch, reload.*
+*The whole flow: open the panel, patch, reload.*
 
 ### Commands
 
